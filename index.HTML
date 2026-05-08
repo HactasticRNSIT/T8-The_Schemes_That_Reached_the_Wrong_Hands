@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Agri Fraud Detection System</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+
+body{
+    background:#f3f4f6;
+    font-family:Arial;
+}
+
+.blur-data{
+    filter:blur(4px);
+    transition:0.3s;
+    cursor:pointer;
+}
+
+.blur-data:hover{
+    filter:blur(0px);
+}
+
+.card{
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.scan-box{
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse{
+    0%{opacity:0.5;}
+    50%{opacity:1;}
+    100%{opacity:0.5;}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<nav class="bg-emerald-700 text-white p-4 shadow-lg">
+
+<div class="max-w-7xl mx-auto flex justify-between items-center">
+
+<h1 class="text-3xl font-black">
+🌾 TEAM SJ
+</h1>
+
+<div class="space-x-4">
+
+<button onclick="showSection('home')"
+class="bg-emerald-800 px-4 py-2 rounded-lg">
+Farmer Portal
+</button>
+
+<button onclick="showSection('dashboard')"
+class="bg-white text-emerald-700 px-4 py-2 rounded-lg font-bold">
+Government Dashboard
+</button>
+
+</div>
+
+</div>
+
+</nav>
+
+<!-- HERO -->
+
+<section class="bg-gradient-to-r from-emerald-700 to-green-500 text-white p-16 text-center">
+
+<h2 class="text-5xl font-black mb-4">
+AI Document Fraud Detection System
+</h2>
+
+<p class="text-xl">
+Automatic scanning of agricultural welfare documents using AI.
+</p>
+
+</section>
+
+<!-- FARMER PORTAL -->
+
+<div id="home" class="p-8">
+
+<div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl p-8">
+
+<h2 class="text-3xl font-black text-emerald-700 mb-6">
+Farmer Welfare Application
+</h2>
+
+<form id="farmerForm">
+
+<!-- NAME -->
+
+<div class="mb-4">
+
+<label class="font-bold">
+Farmer Name
+</label>
+
+<input type="text"
+id="farmer"
+class="w-full border p-3 rounded-lg"
+required>
+
+</div>
+
+<!-- LAND -->
+
+<div class="mb-4">
+
+<label class="font-bold">
+Land Size (Acres)
+</label>
+
+<input type="number"
+id="land"
+class="w-full border p-3 rounded-lg"
+required>
+
+</div>
+
+<!-- DEVICE -->
+
+<div class="mb-4">
+
+<label class="font-bold">
+Device ID
+</label>
+
+<input type="text"
+id="device"
+placeholder="Example: WEB-99"
+class="w-full border p-3 rounded-lg"
+required>
+
+</div>
+
+<!-- AADHAAR -->
+
+<div class="mb-4">
+
+<label class="font-bold">
+Upload Aadhaar Document
+</label>
+
+<input type="file"
+id="aadhaar"
+accept=".pdf,.jpg,.jpeg,.png"
+class="w-full border p-3 rounded-lg bg-gray-100">
+
+</div>
+
+<!-- LAND RECORD -->
+
+<div class="mb-4">
+
+<label class="font-bold">
+Upload Land Survey Record
+</label>
+
+<input type="file"
+id="landrecord"
+accept=".pdf,.jpg,.jpeg,.png"
+class="w-full border p-3 rounded-lg bg-gray-100">
+
+</div>
+
+<!-- FINANCIAL -->
+
+<div class="mb-4">
+
+<label class="font-bold">
+Upload Financial Document
+</label>
+
+<input type="file"
+id="financial"
+accept=".pdf,.jpg,.jpeg,.png"
+class="w-full border p-3 rounded-lg bg-gray-100">
+
+</div>
+
+<button type="button"
+onclick="detectFraud()"
+class="w-full bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-lg font-bold">
+
+Submit & Scan Documents
+
+</button>
+
+</form>
+
+</div>
+
+<!-- SCAN STATUS -->
+
+<div id="scanBox"
+class="scan-box hidden max-w-2xl mx-auto mt-8 bg-blue-100 border-l-4 border-blue-500 p-6 rounded-xl">
+
+<h2 class="text-2xl font-black text-blue-700 mb-2">
+🔍 AI Document Scanning...
+</h2>
+
+<p class="text-blue-700">
+Analyzing uploaded documents for fraud patterns and inconsistencies.
+</p>
+
+</div>
+
+<!-- RESULT -->
+
+<div id="resultBox"
+class="hidden max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl p-8 mt-8">
+
+<h2 class="text-3xl font-black text-emerald-700 mb-4">
+Fraud Detection Result
+</h2>
+
+<p id="riskScore"
+class="text-xl mb-3"></p>
+
+<p id="riskReason"
+class="text-gray-700 mb-3"></p>
+
+<p id="docScan"
+class="text-blue-700 font-bold mb-3"></p>
+
+<p id="riskStatus"
+class="text-2xl font-black"></p>
+
+</div>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="hidden p-8">
+
+<h1 class="text-4xl font-black mb-8">
+Government Fraud Dashboard
+</h1>
+
+<!-- CARDS -->
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+
+<div class="card bg-white p-6 rounded-2xl shadow-xl">
+
+<h3 class="text-gray-500">
+Applications
+</h3>
+
+<p id="totalApps"
+class="text-5xl font-black">
+0
+</p>
+
+</div>
+
+<div class="card bg-white p-6 rounded-2xl shadow-xl">
+
+<h3 class="text-gray-500">
+Fraud Alerts
+</h3>
+
+<p id="fraudAlerts"
+class="text-5xl font-black text-red-600">
+0
+</p>
+
+</div>
+
+<div class="card bg-white p-6 rounded-2xl shadow-xl">
+
+<h3 class="text-gray-500">
+AI Monitoring
+</h3>
+
+<p class="text-5xl font-black text-green-600">
+ACTIVE
+</p>
+
+</div>
+
+</div>
+
+<!-- TABLE -->
+
+<div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+
+<table class="w-full">
+
+<thead class="bg-emerald-900 text-white">
+
+<tr>
+
+<th class="p-4 text-left">
+Application ID
+</th>
+
+<th class="p-4 text-left">
+Beneficiary
+</th>
+
+<th class="p-4 text-left">
+Risk Score
+</th>
+
+<th class="p-4 text-left">
+AI Fraud Reason
+</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tableBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- FOOTER -->
+
+<footer class="bg-emerald-800 text-white text-center p-6 mt-10">
+
+<p>
+🌾 Agri Fraud Detection System | RNS Institute Of Technology
+</p>
+
+</footer>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+let totalApplications = 0;
+let fraudCount = 0;
+
+function showSection(section){
+
+    document.getElementById("home")
+        .classList.add("hidden");
+
+    document.getElementById("dashboard")
+        .classList.add("hidden");
+
+    document.getElementById(section)
+        .classList.remove("hidden");
+}
+
+function detectFraud(){
+
+    document.getElementById("scanBox")
+        .classList.remove("hidden");
+
+    setTimeout(runAIAnalysis,2000);
+}
+
+function runAIAnalysis(){
+
+    document.getElementById("scanBox")
+        .classList.add("hidden");
+
+    let farmer =
+        document.getElementById("farmer").value;
+
+    let land =
+        parseInt(
+            document.getElementById("land").value
+        );
+
+    let device =
+        document.getElementById("device").value;
+
+    let aadhaar =
+        document.getElementById("aadhaar").files[0];
+
+    let landrecord =
+        document.getElementById("landrecord").files[0];
+
+    let financial =
+        document.getElementById("financial").files[0];
+
+    let risk = 0;
+
+    let reasons = [];
+
+    let scanMessage =
+        "All documents verified successfully.";
+
+    // DEVICE ANALYSIS
+
+    if(device === "WEB-99"){
+
+        risk += 40;
+
+        reasons.push(
+            "Shared Suspicious Device"
+        );
+    }
+
+    // LAND ANALYSIS
+
+    if(land > 100){
+
+        risk += 20;
+
+        reasons.push(
+            "Abnormal Land Record"
+        );
+    }
+
+    // DOCUMENT CHECK FUNCTION
+
+    function checkDocument(file,type){
+
+        if(!file){
+
+            risk += 20;
+
+            reasons.push(
+                type + " Missing"
+            );
+
+            return;
+        }
+
+        let name =
+            file.name.toLowerCase();
+
+        // fake file detection
+        if(
+            name.includes("fake") ||
+            name.includes("copy") ||
+            name.includes("edited")
+        ){
+
+            risk += 35;
+
+            reasons.push(
+                type + " Manipulated"
+            );
+
+            scanMessage =
+                "⚠ Fraudulent document detected.";
+        }
+
+        // large file detection
+        if(file.size > 5000000){
+
+            risk += 10;
+
+            reasons.push(
+                type + " Oversized"
+            );
+        }
+    }
+
+    // CHECK DOCUMENTS
+
+    checkDocument(aadhaar,"Aadhaar");
+    checkDocument(landrecord,"Land Survey");
+    checkDocument(financial,"Financial Record");
+
+    // AI ANOMALY
+
+    if(risk >= 70){
+
+        reasons.push(
+            "AI Statistical Outlier"
+        );
+    }
+
+    // LIMIT
+
+    if(risk > 100){
+
+        risk = 100;
+    }
+
+    // DISPLAY RESULT
+
+    document.getElementById("resultBox")
+        .classList.remove("hidden");
+
+    document.getElementById("riskScore")
+        .innerHTML =
+        "<b>Risk Score:</b> " + risk + "%";
+
+    document.getElementById("riskReason")
+        .innerHTML =
+        "<b>AI Reasons:</b> " +
+        reasons.join(" | ");
+
+    document.getElementById("docScan")
+        .innerHTML =
+        "📄 " + scanMessage;
+
+    // STATUS
+
+    if(risk >= 70){
+
+        document.getElementById("riskStatus")
+            .innerHTML =
+            "<span class='text-red-600'>HIGH RISK FRAUD</span>";
+
+        fraudCount++;
+    }
+
+    else if(risk >= 40){
+
+        document.getElementById("riskStatus")
+            .innerHTML =
+            "<span class='text-yellow-500'>MEDIUM RISK</span>";
+    }
+
+    else{
+
+        document.getElementById("riskStatus")
+            .innerHTML =
+            "<span class='text-green-600'>SAFE APPLICATION</span>";
+    }
+
+    // UPDATE COUNTERS
+
+    totalApplications++;
+
+    document.getElementById("totalApps")
+        .innerText = totalApplications;
+
+    document.getElementById("fraudAlerts")
+        .innerText = fraudCount;
+
+    // ADD ROW
+
+    let table =
+        document.getElementById("tableBody");
+
+    let row = `
+
+    <tr class="border-b">
+
+    <td class="p-4">
+    APP-${Math.floor(Math.random()*1000)}
+    </td>
+
+    <td class="p-4">
+    <span class="blur-data">
+    ${farmer}
+    </span>
+    </td>
+
+    <td class="p-4">
+
+    <span class="
+    ${risk >= 70 ?
+    'bg-red-600' :
+    risk >= 40 ?
+    'bg-yellow-500' :
+    'bg-green-600'}
+    text-white px-3 py-1 rounded-full font-bold">
+
+    ${risk}%
+
+    </span>
+
+    </td>
+
+    <td class="p-4 text-gray-600">
+    ${reasons.join(" | ")}
+    </td>
+
+    </tr>
+
+    `;
+
+    table.innerHTML += row;
+
+    // RESET FORM
+
+    document.getElementById("farmerForm").reset();
+}
+
+</script>
+
+</body>
+</html>
